@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Wáe Rua Komunitas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-gray-100 text-gray-800 min-h-screen flex flex-col">
+
+  <header class="bg-[#001d9e] text-white border-b-4 border-[#f5b700] shadow">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img id="adminHeaderLogo" src="https://placehold.co/120x120/fbbf24/00219c?text=WR" class="w-10 h-10 rounded-full border-2 border-[#f5b700] object-cover" alt="Logo" />
+        <div>
+          <h1 class="font-extrabold text-base leading-tight">Admin Panel — Wáe Rua Komunitas</h1>
+          <p class="text-[11px] text-[#f5b700]">Akses Langsung • Upload Foto & Sinkronisasi Sheets</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="index.html" class="px-3 py-1.5 rounded bg-white/15 hover:bg-white/25 font-semibold">Lihat Web</a>
+        <button type="button" onclick="loadAll()" class="px-3 py-1.5 rounded bg-[#f5b700] text-gray-900 font-bold">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="adminApp" class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <div class="flex flex-wrap gap-2 mb-6 bg-white p-2 rounded-xl shadow">
+      <button type="button" data-tab="config" onclick="switchTab('config')" class="admin-tab active px-4 py-2 rounded-lg text-xs">Pengaturan & WA</button>
+      <button type="button" data-tab="organisasi" onclick="switchTab('organisasi')" class="admin-tab px-4 py-2 rounded-lg text-xs">Struktur Organisasi</button>
+      <button type="button" data-tab="berita" onclick="switchTab('berita')" class="admin-tab px-4 py-2 rounded-lg text-xs">Program Kerja</button>
+      <button type="button" data-tab="galeri" onclick="switchTab('galeri')" class="admin-tab px-4 py-2 rounded-lg text-xs">Galeri</button>
+      <button type="button" data-tab="pengumuman" onclick="switchTab('pengumuman')" class="admin-tab px-4 py-2 rounded-lg text-xs">Pengumuman</button>
+      <button type="button" data-tab="iklan" onclick="switchTab('iklan')" class="admin-tab px-4 py-2 rounded-lg text-xs">Popup Iklan</button>
+      <button type="button" data-tab="pendaftaran" onclick="switchTab('pendaftaran')" class="admin-tab px-4 py-2 rounded-lg text-xs">Pendaftaran Warga</button>
+    </div>
+
+    <p id="toastMsg" class="mb-4 text-xs font-bold text-[#001d9e]"></p>
+
+    <section id="panel-config" class="admin-panel active bg-white rounded-2xl shadow p-6">
+      <h2 class="text-lg font-extrabold text-[#001d9e] mb-4">Pengaturan Utama, Foto & Nomor WhatsApp</h2>
+      <form id="configForm" class="grid md:grid-cols-2 gap-4 text-sm">
+        <div><label class="text-xs font-bold">Judul Situs</label><input name="siteTitle" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Tagline</label><input name="siteTagline" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Nomor WhatsApp Admin</label><input name="whatsapp" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Email</label><input name="email" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Alamat Sekretariat</label><input name="address" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Tampilkan Popup Iklan (true/false)</label><input name="adEnabled" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+
+        <div class="border rounded-xl p-3 bg-gray-50 space-y-2">
+          <label class="text-xs font-bold block text-[#001d9e]">Logo Web</label>
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'logoUrl', 'prevLogo', 280, 0.65)" class="text-xs w-full" />
+          <input name="logoUrl" id="logoUrl" class="w-full border rounded-lg px-3 py-2 text-xs bg-white" />
+          <img id="prevLogo" src="https://placehold.co/100x100/fbbf24/00219c?text=WR" class="w-16 h-16 rounded-full object-cover border" alt="Preview Logo" />
+        </div>
+
+        <div class="border rounded-xl p-3 bg-gray-50 space-y-2">
+          <label class="text-xs font-bold block text-[#001d9e]">Foto Utama / Hero Beranda</label>
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'heroImage', 'prevHero', 640, 0.55)" class="text-xs w-full" />
+          <input name="heroImage" id="heroImage" class="w-full border rounded-lg px-3 py-2 text-xs bg-white" />
+          <img id="prevHero" src="https://placehold.co/240x110" class="w-40 h-20 rounded object-cover border" alt="Preview Hero" />
+        </div>
+
+        <div class="border rounded-xl p-3 bg-gray-50 space-y-2">
+          <label class="text-xs font-bold block text-[#001d9e]">Foto Bagian Ajakan Gabung</label>
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'highlightImage', 'prevHighlight', 640, 0.55)" class="text-xs w-full" />
+          <input name="highlightImage" id="highlightImage" class="w-full border rounded-lg px-3 py-2 text-xs bg-white" />
+          <img id="prevHighlight" src="https://placehold.co/240x110" class="w-40 h-20 rounded object-cover border" alt="Preview Ajakan" />
+        </div>
+
+        <div class="border rounded-xl p-3 bg-gray-50 space-y-2">
+          <label class="text-xs font-bold block text-[#001d9e]">Foto Ketua Penyelenggara</label>
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'ketuaFoto', 'prevKetua', 360, 0.6)" class="text-xs w-full" />
+          <input name="ketuaFoto" id="ketuaFoto" class="w-full border rounded-lg px-3 py-2 text-xs bg-white" />
+          <img id="prevKetua" src="https://placehold.co/120x140" class="w-16 h-20 rounded object-cover border" alt="Preview Ketua" />
+        </div>
+
+        <div><label class="text-xs font-bold">Judul Ajakan</label><input name="highlightTitle" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div><label class="text-xs font-bold">Nama Ketua</label><input name="ketuaNama" class="w-full border rounded-lg px-3 py-2 mt-1" /></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold">Deskripsi Ajakan</label><textarea name="highlightDesc" rows="2" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold">Sambutan Ketua</label><textarea name="ketuaSambutan" rows="3" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold">Profil Organisasi</label><textarea name="profilText" rows="2" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div class="md:col-span-2"><label class="text-xs font-bold">Sejarah</label><textarea name="sejarahText" rows="2" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div><label class="text-xs font-bold">Visi</label><textarea name="visiText" rows="3" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div><label class="text-xs font-bold">Misi</label><textarea name="misiText" rows="3" class="w-full border rounded-lg px-3 py-2 mt-1"></textarea></div>
+        <div class="md:col-span-2">
+          <button type="submit" class="px-6 py-2.5 bg-[#001d9e] text-[#f5b700] font-bold rounded-lg">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-organisasi" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Struktur Organisasi</h2>
+        <button type="button" onclick="clearAllSheet('organisasi')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Struktur</button>
+      </div>
+      <form id="orgForm" class="grid sm:grid-cols-6 gap-3 mb-6 text-xs items-center">
+        <select name="level" class="border rounded-lg px-3 py-2 bg-white"><option value="ketua">ketua</option><option value="madya">madya</option><option value="bidang">bidang</option></select>
+        <input name="jabatan" required placeholder="Jabatan" class="border rounded-lg px-3 py-2" />
+        <input name="nama" required placeholder="Nama" class="border rounded-lg px-3 py-2" />
+        <input name="bidang" placeholder="Bidang" class="border rounded-lg px-3 py-2" />
+        <div class="space-y-1">
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'orgFoto', 'prevOrg', 300, 0.6)" class="text-[11px] w-full" />
+          <input name="foto" id="orgFoto" placeholder="URL / Upload Foto" class="border rounded-lg px-2 py-1.5 w-full" />
+        </div>
+        <div class="flex items-center gap-2">
+          <img id="prevOrg" src="https://placehold.co/60x60" class="w-10 h-10 rounded-full object-cover border shrink-0" alt="Org" />
+          <button type="submit" class="px-4 py-2 bg-[#16a34a] text-white font-bold rounded-lg w-full">Tambah</button>
+        </div>
+      </form>
+      <div id="orgList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section id="panel-berita" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Program Kerja & Kegiatan</h2>
+        <button type="button" onclick="clearAllSheet('berita')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Kegiatan</button>
+      </div>
+      <form id="beritaForm" class="grid sm:grid-cols-5 gap-3 mb-6 text-xs items-center">
+        <input name="judul" required placeholder="Judul Kegiatan" class="border rounded-lg px-3 py-2" />
+        <input name="kategori" placeholder="Kategori" class="border rounded-lg px-3 py-2" />
+        <div class="space-y-1">
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'beritaFoto', 'prevBerita', 640, 0.55)" class="text-[11px] w-full" />
+          <input name="foto" id="beritaFoto" placeholder="URL / Upload Foto" class="border rounded-lg px-2 py-1.5 w-full" />
+        </div>
+        <img id="prevBerita" src="https://placehold.co/80x50" class="w-16 h-11 rounded object-cover border" alt="Berita" />
+        <button type="submit" class="px-4 py-2 bg-[#16a34a] text-white font-bold rounded-lg">Tambah</button>
+        <textarea name="isi" rows="2" placeholder="Deskripsi kegiatan" class="sm:col-span-5 border rounded-lg px-3 py-2"></textarea>
+      </form>
+      <div id="beritaList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section id="panel-galeri" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Galeri Foto</h2>
+        <button type="button" onclick="clearAllSheet('galeri')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Galeri</button>
+      </div>
+      <form id="galeriForm" class="grid sm:grid-cols-5 gap-3 mb-6 text-xs items-center">
+        <input name="judul" required placeholder="Judul Foto" class="border rounded-lg px-3 py-2" />
+        <input name="kategori" placeholder="Kategori" class="border rounded-lg px-3 py-2" />
+        <div class="space-y-1">
+          <input type="file" accept="image/*" onchange="handleSingleUpload(this, 'galeriFoto', 'prevGaleri', 640, 0.55)" class="text-[11px] w-full" />
+          <input name="foto" id="galeriFoto" required placeholder="URL / Upload Foto" class="border rounded-lg px-2 py-1.5 w-full" />
+        </div>
+        <img id="prevGaleri" src="https://placehold.co/80x50" class="w-16 h-11 rounded object-cover border" alt="Galeri" />
+        <button type="submit" class="px-4 py-2 bg-[#16a34a] text-white font-bold rounded-lg">Tambah</button>
+      </form>
+      <div id="galeriList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section id="panel-pengumuman" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Pengumuman Resmi</h2>
+        <button type="button" onclick="clearAllSheet('pengumuman')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Pengumuman</button>
+      </div>
+      <form id="pengumumanForm" class="grid sm:grid-cols-3 gap-3 mb-6 text-xs">
+        <input name="judul" required placeholder="Judul Pengumuman" class="border rounded-lg px-3 py-2" />
+        <input name="tanggal" type="date" class="border rounded-lg px-3 py-2" />
+        <button type="submit" class="px-4 py-2 bg-[#16a34a] text-white font-bold rounded-lg">Tambah</button>
+        <textarea name="isi" rows="2" required placeholder="Isi pengumuman" class="sm:col-span-3 border rounded-lg px-3 py-2"></textarea>
+      </form>
+      <div id="pengumumanList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section id="panel-iklan" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Popup Iklan (Bisa Upload Lebih dari 1 Foto)</h2>
+        <button type="button" onclick="clearAllSheet('iklan')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Iklan</button>
+      </div>
+      <form id="iklanMultiForm" class="space-y-4 mb-6 text-xs">
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div class="border rounded-xl p-3 bg-gray-50">
+            <label class="font-bold block text-[#001d9e] mb-1">Upload Banyak Foto Iklan</label>
+            <input type="file" id="iklanFiles" accept="image/*" multiple class="w-full" />
+          </div>
+          <div><label class="font-bold block mb-1">Judul Dasar Iklan</label><input id="iklanBaseJudul" class="w-full border rounded-lg px-3 py-2" /></div>
+          <div><label class="font-bold block mb-1">Link Tujuan</label><input id="iklanBaseLink" placeholder="#" class="w-full border rounded-lg px-3 py-2" /></div>
+        </div>
+        <div id="iklanQueue" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+        <div class="flex flex-wrap gap-2">
+          <button type="submit" id="iklanSaveBtn" class="px-5 py-2.5 bg-[#16a34a] text-white font-bold rounded-lg">Simpan Semua Iklan</button>
+          <button type="button" onclick="clearIklanQueue()" class="px-4 py-2.5 bg-gray-200 text-gray-800 font-semibold rounded-lg">Bersihkan Antrean</button>
+        </div>
+      </form>
+      <div id="iklanList" class="space-y-2 text-xs"></div>
+    </section>
+
+    <section id="panel-pendaftaran" class="admin-panel bg-white rounded-2xl shadow p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-lg font-extrabold text-[#001d9e]">Daftar Pendaftaran Warga</h2>
+        <button type="button" onclick="clearAllSheet('pendaftaran')" class="px-3 py-1.5 bg-red-100 text-red-700 font-bold rounded-lg text-xs">Hapus Semua Pendaftar</button>
+      </div>
+      <div id="pendaftaranList" class="space-y-2 text-xs"></div>
+    </section>
+  </main>
+
+  <footer class="bg-[#73c2c8] text-gray-900 py-5 mt-auto text-center text-xs font-medium">
+    &copy; 2026 Wáe Rua Komunitas — Admin Panel
+  </footer>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx_THygKvoO9MTUb61NXDc9xjCoULr-YYe41AKpt0f3g1F4TXLxUtx0mp6PwWu7PUXQ/exec';
+    let iklanQueueData = [];
+
+    function setToast(msg, ok = true) {
+      toastMsg.className = `mb-4 text-xs font-bold ${ok ? 'text-[#001d9e]' : 'text-red-600'}`;
+      toastMsg.textContent = msg;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+    }
+
+    function compressImageFile(file, maxW = 640, quality = 0.55) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleSingleUpload(input, targetInputId, previewId, maxW = 640, quality = 0.55) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      setToast('Mengompres foto...');
+      const dataUrl = await compressImageFile(file, maxW, quality);
+      document.getElementById(targetInputId).value = dataUrl;
+      if (previewId) document.getElementById(previewId).src = dataUrl;
+      if (targetInputId === 'logoUrl') adminHeaderLogo.src = dataUrl;
+      setToast(`Foto siap disimpan (${Math.round(dataUrl.length / 1024)} KB teks).`);
+    }
+
+    function removeQueueItem(i) { iklanQueueData.splice(i, 1); renderQueueCards(); }
+    function clearIklanQueue() { iklanQueueData = []; iklanFiles.value = ''; renderQueueCards(); }
+    function renderQueueCards() {
+      document.getElementById('iklanQueue').innerHTML = iklanQueueData.map((item, idx) => `
+        <div class="border rounded-lg p-2 bg-gray-50 relative">
+          <button type="button" onclick="removeQueueItem(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px]">×</button>
+          <img src="${item.foto}" class="w-full h-20 object-cover rounded" alt="${item.judul}" />
+          <p class="mt-1 truncate text-[10px] font-semibold">${item.judul}</p>
+        </div>
+      `).join('');
+    }
+
+    iklanFiles.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      setToast(`Memproses ${files.length} foto iklan...`);
+      const baseTitle = (iklanBaseJudul.value || 'Iklan Komunitas').trim();
+      const baseLink = (iklanBaseLink.value || '#').trim();
+      for (const f of files) {
+        const foto = await compressImageFile(f, 640, 0.55);
+        iklanQueueData.push({ judul: `${baseTitle} ${iklanQueueData.length + 1}`, foto, link: baseLink || '#' });
+      }
+      renderQueueCards();
+      setToast(`${iklanQueueData.length} foto iklan siap disimpan.`);
+    });
+
+    iklanMultiForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!iklanQueueData.length) return setToast('Pilih minimal 1 foto iklan dulu.', false);
+      iklanSaveBtn.disabled = true; iklanSaveBtn.textContent = 'Menyimpan...';
+      try {
+        const linkOverride = (iklanBaseLink.value || '').trim();
+        for (const item of iklanQueueData) {
+          await postApi({ action: 'addItem', type: 'iklan', data: { judul: item.judul, foto: item.foto, link: linkOverride || item.link || '#' } });
+        }
+        setToast(`Berhasil menyimpan ${iklanQueueData.length} foto popup iklan!`);
+        clearIklanQueue(); loadAll();
+      } catch (err) {
+        setToast('Gagal menyimpan iklan.', false);
+      } finally {
+        iklanSaveBtn.disabled = false; iklanSaveBtn.textContent = 'Simpan Semua Iklan';
+      }
+    });
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch (_) { return { status: res.ok ? 'ok' : 'error', message: text || `HTTP ${res.status}` }; }
+    }
+
+    async function loadAll() {
+      const res = await fetch(API_URL + '?t=' + Date.now());
+      const data = await res.json();
+      if (data.status !== 'ok') return;
+
+      const cfg = data.config || {};
+      Array.from(configForm.elements).forEach(el => { if (el.name && cfg[el.name] !== undefined) el.value = cfg[el.name]; });
+      if (cfg.logoUrl) { prevLogo.src = cfg.logoUrl; adminHeaderLogo.src = cfg.logoUrl; }
+      if (cfg.heroImage) prevHero.src = cfg.heroImage;
+      if (cfg.highlightImage) prevHighlight.src = cfg.highlightImage;
+      if (cfg.ketuaFoto) prevKetua.src = cfg.ketuaFoto;
+
+      renderList('orgList', data.organisasi || [], 'organisasi', x => `${x.level} • ${x.jabatan} — ${x.nama}`);
+      renderList('beritaList', data.berita || [], 'berita', x => `${x.judul} (${x.kategori || '-'})`);
+      renderList('galeriList', data.galeri || [], 'galeri', x => `${x.judul} (${x.kategori || '-'})`);
+      renderList('pengumumanList', data.pengumuman || [], 'pengumuman', x => `${x.judul} — ${x.tanggal || ''}`);
+      renderList('iklanList', data.iklan || [], 'iklan', x => `${x.judul} → ${x.link || '#'}`);
+
+      const reg = data.pendaftaran || [];
+      pendaftaranList.innerHTML = reg.length
+        ? reg.map(r => `<div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border bg-gray-50"><div><span class="font-bold text-[#001d9e]">${r.nama}</span> (${r.rt}) • HP: ${r.noHp}<div class="text-gray-500">${r.tanggal || ''} — ${r.catatan || '-'}</div></div><button type="button" onclick="deleteItem('pendaftaran','${encodeURIComponent(r.id)}')" class="px-3 py-1 bg-[#c81e1e] text-white rounded">Hapus</button></div>`).join('')
+        : '<p class="text-gray-500">Belum ada pendaftar.</p>';
+    }
+
+    function renderList(elId, items, type, labelFn) {
+      const el = document.getElementById(elId);
+      el.innerHTML = items.length
+        ? items.map(item => `<div class="flex items-center justify-between gap-3 p-3 rounded-lg border bg-gray-50"><div class="flex items-center gap-3 min-w-0">${item.foto ? `<img src="${item.foto}" class="w-11 h-11 rounded object-cover border shrink-0" alt="" />` : ''}<span class="font-semibold text-gray-800 truncate">${labelFn(item)}</span></div><button type="button" onclick="deleteItem('${type}','${encodeURIComponent(item.id)}')" class="px-3 py-1 bg-[#c81e1e] text-white rounded shrink-0">Hapus</button></div>`).join('')
+        : '<p class="text-gray-500">Belum ada data.</p>';
+    }
+
+    async function deleteItem(type, encodedId) {
+      const out = await postApi({ action: 'deleteItem', type, id: decodeURIComponent(encodedId) });
+      setToast(out.message || 'Selesai', out.status === 'ok');
+      if (out.status === 'ok') loadAll();
+    }
+
+    async function clearAllSheet(type) {
+      if (!confirm(`Yakin ingin menghapus SEMUA data pada tab "${type}"?`)) return;
+      const out = await postApi({ action: 'clearAll', type });
+      setToast(out.message || 'Selesai', out.status === 'ok');
+      if (out.status === 'ok') loadAll();
+    }
+
+    configForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.submitter || configForm.querySelector('button[type="submit"]');
+      const data = {};
+      Array.from(configForm.elements).forEach(el => { if (el.name && el.type !== 'file') data[el.name] = el.value; });
+      const bigKeys = Object.keys(data).filter(k => String(data[k] || '').length > 48000);
+      if (bigKeys.length) return setToast(`Foto terlalu besar untuk Sheets (${bigKeys.join(', ')}).`, false);
+
+      const prevLabel = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+      setToast('Mengirim pengaturan ke Google Sheets...');
+      try {
+        const out = await postApi({ action: 'saveConfig', data });
+        setToast(out.message || 'Pengaturan tersimpan!', out.status === 'ok');
+        if (out.status === 'ok') await loadAll();
+      } catch (err) {
+        setToast('Error saat simpan: ' + err.message, false);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevLabel || 'Simpan Pengaturan'; }
+      }
+    });
+
+    function bindAddForm(formId, type, extraFn) {
+      document.getElementById(formId).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {};
+        Array.from(e.target.elements).forEach(el => { if (el.name && el.type !== 'file') data[el.name] = el.value; });
+        if (extraFn) extraFn(data);
+        const out = await postApi({ action: 'addItem', type, data });
+        setToast(out.message || 'Ditambahkan', out.status === 'ok');
+        if (out.status === 'ok') { e.target.reset(); loadAll(); }
+      });
+    }
+
+    bindAddForm('orgForm', 'organisasi');
+    bindAddForm('beritaForm', 'berita', d => { d.views = 0; d.tanggal = new Date().toISOString().slice(0, 10); });
+    bindAddForm('galeriForm', 'galeri');
+    bindAddForm('pengumumanForm', 'pengumuman');
+
+    loadAll();
+  </script>
+</body>
+</html>
