@@ -1,0 +1,128 @@
+:root {
+  --wr-navy: #001d9e;
+  --wr-gold: #f5b700;
+  --wr-gold-dark: #ebb200;
+  --wr-red: #c81e1e;
+  --wr-teal: #73c2c8;
+  --wr-green: #16a34a;
+}
+
+html, body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Preloader */
+#preloader {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#preloader.done {
+  opacity: 0;
+  visibility: hidden;
+}
+.loader-ring {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.loader-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 4px solid #e5e7eb;
+  border-top-color: var(--wr-navy);
+  border-right-color: var(--wr-gold);
+  animation: spinRing 1s linear infinite;
+}
+.loader-logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: pulseSpin 1.8s ease-in-out infinite;
+}
+@keyframes spinRing {
+  to { transform: rotate(360deg); }
+}
+@keyframes pulseSpin {
+  0% { transform: scale(0.9) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(180deg); }
+  100% { transform: scale(0.9) rotate(360deg); }
+}
+
+/* Modal Iklan */
+#adModal { display: none; }
+#adModal.open { display: flex; }
+
+/* Slide Halaman */
+.page-slide { display: none; animation: fadeSlide 0.28s ease; }
+.page-slide.active { display: block; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Drawer Menu Garis 3 */
+#drawerOverlay { display: none; }
+#drawerOverlay.open { display: flex; }
+#drawerPanel {
+  transform: translateX(100%);
+  transition: transform 0.25s ease;
+}
+#drawerOverlay.open #drawerPanel {
+  transform: translateX(0);
+}
+
+/* Bagan Struktur Organisasi */
+.org-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 9999px;
+  object-fit: cover;
+  border: 4px solid var(--wr-gold);
+  box-shadow: 0 0 0 3px var(--wr-navy), 0 10px 20px rgba(0, 0, 0, 0.12);
+}
+.org-line-v {
+  width: 2px;
+  height: 24px;
+  background: var(--wr-navy);
+  margin: 0 auto;
+}
+
+/* Tombol WhatsApp Bagian Bawah */
+.wa-badge-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 25%, #4ade80, var(--wr-green) 70%);
+  box-shadow: 0 8px 18px rgba(22, 163, 74, 0.35), inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 22px;
+  transition: transform 0.18s ease;
+}
+.wa-badge-btn:hover {
+  transform: scale(1.06);
+}
+
+/* Admin Helpers */
+.admin-tab.active {
+  background: var(--wr-navy);
+  color: var(--wr-gold);
+  font-weight: 700;
+}
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
